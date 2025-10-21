@@ -1,0 +1,39 @@
+# Railway deployment configuration
+# This file is used by Railway to configure deployments
+# Docs: https://docs.railway.app/deploy/deployments
+
+version: "1"
+
+services:
+  backend:
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    environment:
+      - PORT=8000
+    healthcheck:
+      path: /health
+      port: 8000
+    restart: always
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+    environment:
+      - PORT=80
+    restart: always
+
+  celery-worker:
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    command: celery -A app.celery_worker worker -l info
+    restart: always
+
+  celery-beat:
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    command: celery -A app.celery_worker beat -l info
+    restart: always

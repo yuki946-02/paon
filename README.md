@@ -147,7 +147,33 @@ npm test
 
 ## Deployment
 
-TBD - Planning to use Railway/Render/Fly.io for MVP
+複数のデプロイ方法をサポートしています。詳細は [DEPLOYMENT.md](./DEPLOYMENT.md) を参照してください。
+
+### クイックスタート（Docker Compose）
+
+最も簡単な方法でローカルまたはサーバーで起動：
+
+```bash
+# 環境変数を設定
+cp .env.example .env
+# .envファイルを編集してAPI キーを設定
+
+# Docker Composeで起動
+docker-compose up -d
+
+# アクセス
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8000
+# API Docs: http://localhost:8000/docs
+```
+
+### デプロイオプション
+
+- **Render.com**: 無料枠あり、`render.yaml`で自動デプロイ
+- **Railway.app**: モダンなプラットフォーム、GitHub連携
+- **VPS/クラウド**: Docker Composeで手動デプロイ
+
+詳細な手順は [DEPLOYMENT.md](./DEPLOYMENT.md) を確認してください。
 
 ## License
 

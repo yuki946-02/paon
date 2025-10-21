@@ -1,0 +1,156 @@
+{
+  "$schema": "https://render.com/schema/v1",
+  "services": [
+    {
+      "type": "web",
+      "name": "synthetic-competitor-backend",
+      "runtime": "python",
+      "buildCommand": "cd backend && pip install -r requirements.txt",
+      "startCommand": "cd backend && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT",
+      "envVars": [
+        {
+          "key": "DATABASE_URL",
+          "fromDatabase": {
+            "name": "synthetic-competitor-db",
+            "property": "connectionString"
+          }
+        },
+        {
+          "key": "REDIS_URL",
+          "fromService": {
+            "name": "synthetic-competitor-redis",
+            "type": "redis",
+            "property": "connectionString"
+          }
+        },
+        {
+          "key": "SECRET_KEY",
+          "generateValue": true
+        },
+        {
+          "key": "CLAUDE_API_KEY",
+          "sync": false
+        },
+        {
+          "key": "SENDGRID_API_KEY",
+          "sync": false
+        },
+        {
+          "key": "SENDGRID_FROM_EMAIL",
+          "value": "reports@syntheticcompetitor.ai"
+        },
+        {
+          "key": "DEBUG",
+          "value": "False"
+        }
+      ]
+    },
+    {
+      "type": "worker",
+      "name": "synthetic-competitor-celery-worker",
+      "runtime": "python",
+      "buildCommand": "cd backend && pip install -r requirements.txt",
+      "startCommand": "cd backend && celery -A app.celery_worker worker -l info",
+      "envVars": [
+        {
+          "key": "DATABASE_URL",
+          "fromDatabase": {
+            "name": "synthetic-competitor-db",
+            "property": "connectionString"
+          }
+        },
+        {
+          "key": "REDIS_URL",
+          "fromService": {
+            "name": "synthetic-competitor-redis",
+            "type": "redis",
+            "property": "connectionString"
+          }
+        },
+        {
+          "key": "SECRET_KEY",
+          "sync": false
+        },
+        {
+          "key": "CLAUDE_API_KEY",
+          "sync": false
+        },
+        {
+          "key": "SENDGRID_API_KEY",
+          "sync": false
+        }
+      ]
+    },
+    {
+      "type": "worker",
+      "name": "synthetic-competitor-celery-beat",
+      "runtime": "python",
+      "buildCommand": "cd backend && pip install -r requirements.txt",
+      "startCommand": "cd backend && celery -A app.celery_worker beat -l info",
+      "envVars": [
+        {
+          "key": "DATABASE_URL",
+          "fromDatabase": {
+            "name": "synthetic-competitor-db",
+            "property": "connectionString"
+          }
+        },
+        {
+          "key": "REDIS_URL",
+          "fromService": {
+            "name": "synthetic-competitor-redis",
+            "type": "redis",
+            "property": "connectionString"
+          }
+        },
+        {
+          "key": "SECRET_KEY",
+          "sync": false
+        },
+        {
+          "key": "CLAUDE_API_KEY",
+          "sync": false
+        }
+      ]
+    },
+    {
+      "type": "web",
+      "name": "synthetic-competitor-frontend",
+      "runtime": "static",
+      "buildCommand": "cd frontend && npm install && npm run build",
+      "staticPublishPath": "frontend/dist",
+      "routes": [
+        {
+          "type": "rewrite",
+          "source": "/api/*",
+          "destination": "https://synthetic-competitor-backend.onrender.com/api/:splat"
+        }
+      ],
+      "headers": [
+        {
+          "path": "/*",
+          "name": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "path": "/*",
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ],
+  "databases": [
+    {
+      "name": "synthetic-competitor-db",
+      "databaseName": "syntheticcompetitor",
+      "plan": "starter"
+    }
+  ],
+  "redis": [
+    {
+      "name": "synthetic-competitor-redis",
+      "plan": "starter"
+    }
+  ]
+}
